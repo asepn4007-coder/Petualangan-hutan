@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Petualangan Hutan Pelangi</title>
+  <style>
+    * { box-sizing: border-box; font-family: "Trebuchet MS", "Segoe UI", sans-serif; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(160deg, #a8edea 0%, #fed6e3 50%, #fef3c7 100%);
+      padding: 16px;
+      overflow-x: hidden;
+    }
+
+    .card {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 440px;
+      background: #ffffff;
+      border-radius: 28px;
+      padding: 22px 20px 24px;
+      box-shadow: 0 14px 35px rgba(0, 0, 0, 0.12);
+      text-align: center;
+      border: 3px solid transparent;
+      transition: box-shadow 0.3s ease;
+    }
+
+    .card.celebrate {
+      animation: rainbowGlow 2.4s linear infinite;
+    }
+
+    @keyframes rainbowGlow {
+      0%   { border-color: #f472b6; box-shadow: 0 14px 38px rgba(244, 114, 182, 0.45); }
+      25%  { border-color: #fbbf24; box-shadow: 0 14px 38px rgba(251, 191, 36, 0.45); }
+      50%  { border-color: #34d399; box-shadow: 0 14px 38px rgba(52, 211, 153, 0.45); }
+      75%  { border-color: #60a5fa; box-shadow: 0 14px 38px rgba(96, 165, 250, 0.45); }
+      100% { border-color: #a78bfa; box-shadow: 0 14px 38px rgba(167, 139, 250, 0.45); }
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .hud {
+      flex: 1;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      background: #f5f7ff;
+      padding: 8px 12px;
+      border-radius: 16px;
+      font-size: 14px;
+      font-weight: bold;
+      color: #4b5563;
+      min-height: 40px;
+    }
+
+    .hud-name {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 135px;
+    }
+
+    .star-bar {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      font-size: 18px;
+      line-height: 1;
+    }
+
+    .star-slot {
+      display: inline-block;
+      color: #cbd5e1;
+      transition: transform 0.2s ease, color 0.2s ease;
+    }
+
+    .star-slot.earned {
+      color: #f59e0b;
+      text-shadow: 0 0 8px rgba(251, 191, 36, 0.55);
+    }
+
+    .star-slot.pop {
+      animation: starPop 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes starPop {
+      0%   { transform: scale(0.4) rotate(-25deg); }
+      45%  { transform: scale(1.65) rotate(18deg); }
+      75%  { transform: scale(0.92) rotate(-8deg); }
+      100% { transform: scale(1) rotate(0deg); }
+    }
+
+    .sound-btn {
+      width: 42px;
+      height: 42px;
+      min-height: 42px;
+      padding: 0;
+      border-radius: 14px;
+      background: #eef2ff;
+      color: #4338ca;
+      font-size: 20px;
+      border: 2px solid #e0e7ff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-left: auto;
+    }
+
+    .scene-emoji {
+      font-size: 66px;
+      line-height: 1.15;
+      margin: 6px 0 12px;
+      display: inline-block;
+      animation: floatEmoji 2.8s ease-in-out infinite;
+    }
+
+    @keyframes floatEmoji {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50%      { transform: translateY(-7px) rotate(2deg); }
+    }
+
+    .fade-pop {
+      animation: fadePop 0.35s ease;
+    }
+
+    @keyframes fadePop {
+      0%   { opacity: 0; transform: translateY(6px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+
+    h1 {
+      font-size: 22px;
+      color: #1f2937;
+      margin: 0 0 10px;
+    }
+
+    p {
+      font-size: 16px;
+      line-height: 1.55;
+      color: #374151;
+      margin: 0 0 18px;
+    }
+
+    input {
+      width: 100%;
+      padding: 14px;
+      font-size: 16px;
+      border: 2px solid #cbd5e1;
+      border-radius: 16px;
+      text-align: center;
+      margin-bottom: 14px;
+      outline: none;
+    }
+    input:focus { border-color: #6366f1; }
+
+    .choices {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    button {
+      width: 100%;
+      min-height: 48px;
+      border: none;
+      border-radius: 18px;
+      padding: 13px 16px;
+      font-size: 16px;
+      font-weight: bold;
+      color: #ffffff;
+      cursor: pointer;
+      transition: transform 0.1s ease, filter 0.15s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+    button:active { transform: scale(0.97); filter: brightness(0.95); }
+
+    .btn-primary { background: #6366f1; }
+    .btn-blue    { background: #0ea5e9; }
+    .btn-green   { background: #10b981; }
+    .btn-amber   { background: #f59e0b; }
+    .btn-purple  { background: #8b5cf6; }
+    .btn-pink    { background: #ec4899; }
+    .hidden      { display: none; }
+
+    /* Layer animasi bintang & confetti */
+    .fx-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 10;
+    }
+
+    .fx-star {
+      position: fixed;
+      font-size: 26px;
+      user-select: none;
+      animation: flyStar 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes flyStar {
+      0% {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(0.4) rotate(0deg);
+      }
+      70% { opacity: 1; }
+      100% {
+        opacity: 0;
+        transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.35) rotate(var(--rot));
+      }
+    }
+
+    .fx-rain {
+      position: fixed;
+      top: 0;
+      font-size: 26px;
+      user-select: none;
+      animation: fallStar 3s linear forwards;
+    }
+
+    @keyframes fallStar {
+      0% {
+        opacity: 0;
+        transform: translateY(-30px) translateX(0) rotate(0deg) scale(0.8);
+      }
+      12% { opacity: 1; }
+      85% { opacity: 1; }
+      100% {
+        opacity: 0;
+        transform: translateY(108vh) translateX(var(--sway)) rotate(var(--rot)) scale(1.1);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .scene-emoji, .card.celebrate, .star-slot.pop, .fade-pop, .fx-star, .fx-rain {
+        animation: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="fxLayer" class="fx-layer" aria-hidden="true"></div>
+
+  <div id="card" class="card">
+    <div class="top-bar">
+      <div id="hud" class="hud hidden">
+        <span id="hudName" class="hud-name">Petualang</span>
+        <div id="hudStars" class="star-bar" aria-label="Bintang terkumpul"></div>
+      </div>
+      <button id="soundBtn" class="sound-btn" type="button" aria-label="Matikan suara">🔊</button>
+    </div>
+
+    <div id="emoji" class="scene-emoji">🌳🌈</div>
+    <h1 id="title">Petualangan Hutan Pelangi</h1>
+    <p id="story">Yuk bantu teman-teman hutan mencari 5 Bintang Pelangi yang hilang!</p>
+    <input id="nameInput" type="text" placeholder="Tulis namamu (contoh: Anan)" maxlength="20" />
+    <div id="choices" class="choices"></div>
+  </div>
+
+  <script>
+    const STAR_ORDER = ["biru", "kuning", "hijau", "ungu", "pink"];
+    const SPARKLES = ["⭐", "✨", "🌟", "💫"];
+
+    const state = {
+      name: "Anan",
+      soundOn: true,
+      stars: {
+        biru: false,
+        kuning: false,
+        hijau: false,
+        ungu: false,
+        pink: false
+      }
+    };
+
+    const elCard = document.getElementById("card");
+    const elHud = document.getElementById("hud");
+    const elHudName = document.getElementById("hudName");
+    const elHudStars = document.getElementById("hudStars");
+    const elSoundBtn = document.getElementById("soundBtn");
+    const elEmoji = document.getElementById("emoji");
+    const elTitle = document.getElementById("title");
+    const elStory = document.getElementById("story");
+    const elInput = document.getElementById("nameInput");
+    const elChoices = document.getElementById("choices");
+    const elFxLayer = document.getElementById("fxLayer");
+
+    let audioCtx = null;
+    let rainTimer = null;
+
+    // --- Mesin Efek Suara (Web Audio API, tanpa file luar) ---
+    function ensureAudio() {
+      try {
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) audioCtx = new AC();
+        }
+        if (audioCtx && audioCtx.state === "suspended") {
+          audioCtx.resume().catch(() => {});
+        }
+      } catch (e) {
+        // Abaikan jika browser memblokir audio
+      }
+    }
+
+    function playTone(freq, delay, duration, type = "sine", volume = 0.12, slideTo = null) {
+      if (!state.soundOn || !audioCtx) return;
+      try {
+        const now = audioCtx.currentTime + delay;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        if (slideTo) {
+          osc.frequency.exponentialRampToValueAtTime(slideTo, now + duration);
+        }
+
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.exponentialRampToValueAtTime(volume, now + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + duration + 0.03);
+      } catch (e) {
+        // Abaikan galat audio kecil
+      }
+    }
+
+    function playClick() {
+      playTone(520, 0, 0.08, "triangle", 0.11, 680);
+    }
+
+    function playWrong() {
+      playTone(320, 0, 0.14, "sine", 0.1, 270);
+      playTone(255, 0.12, 0.18, "sine", 0.09, 210);
+    }
+
+    function playStar() {
+      const notes = [523.25, 659.25, 783.99, 1046.5];
+      notes.forEach((n, idx) => {
+        playTone(n, idx * 0.09, 0.28, "triangle", 0.13);
+      });
+    }
+
+    function playWin() {
+      const melody = [
+        { f: 523.25, t: 0.0,  d: 0.18 },
+        { f: 659.25, t: 0.14, d: 0.18 },
+        { f: 783.99, t: 0.28, d: 0.18 },
+        { f: 1046.5, t: 0.42, d: 0.34 },
+        { f: 783.99, t: 0.72, d: 0.16 },
+        { f: 1046.5, t: 0.86, d: 0.18 },
+        { f: 1318.5, t: 1.02, d: 0.55 }
+      ];
+      melody.forEach(note => {
+        playTone(note.f, note.t, note.d, "triangle", 0.13);
+      });
+    }
+
+    elSoundBtn.addEventListener("click", () => {
+      state.soundOn = !state.soundOn;
+      elSoundBtn.textContent = state.soundOn ? "🔊" : "🔇";
+      elSoundBtn.setAttribute("aria-label", state.soundOn ? "Matikan suara" : "Nyalakan suara");
+      if (state.soundOn) {
+        ensureAudio();
+        playClick();
+      }
+    });
+
+    // --- Animasi Bintang ---
+    function triggerStarBurst(count = 16) {
+      const rect = elEmoji.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+
+      for (let i = 0; i < count; i++) {
+        const star = document.createElement("span");
+        star.className = "fx-star";
+        star.textContent = SPARKLES[i % SPARKLES.length];
+        star.style.left = cx + "px";
+        star.style.top = cy + "px";
+
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.45;
+        const dist = 70 + Math.random() * 120;
+        star.style.setProperty("--dx", Math.cos(angle) * dist + "px");
+        star.style.setProperty("--dy", Math.sin(angle) * dist - 35 + "px");
+        star.style.setProperty("--rot", (Math.random() * 320 - 160) + "deg");
+        star.style.animationDuration = (0.75 + Math.random() * 0.45) + "s";
+
+        elFxLayer.appendChild(star);
+        setTimeout(() => star.remove(), 1300);
+      }
+    }
+
+    function spawnStarRain(count = 10) {
+      const icons = ["⭐", "✨", "🌟", "🌈", "💖"];
+      for (let i = 0; i < count; i++) {
+        const drop = document.createElement("span");
+        drop.className = "fx-rain";
+        drop.textContent = icons[Math.floor(Math.random() * icons.length)];
+        drop.style.left = (4 + Math.random() * 92) + "vw";
+        drop.style.setProperty("--sway", (Math.random() * 90 - 45) + "px");
+        drop.style.setProperty("--rot", (Math.random() * 360 - 180) + "deg");
+        const dur = 2.2 + Math.random() * 1.6;
+        drop.style.animationDuration = dur + "s";
+        drop.style.animationDelay = (Math.random() * 0.4) + "s";
+
+        elFxLayer.appendChild(drop);
+        setTimeout(() => drop.remove(), (dur + 0.6) * 1000);
+      }
+    }
+
+    function startRain() {
+      stopRain();
+      spawnStarRain(16);
+      rainTimer = setInterval(() => spawnStarRain(6), 1300);
+    }
+
+    function stopRain() {
+      if (rainTimer) {
+        clearInterval(rainTimer);
+        rainTimer = null;
+      }
+    }
+
+    // --- Utilitas UI & Game ---
+    function countStars() {
+      return STAR_ORDER.filter(key => state.stars[key]).length;
+    }
+
+    function resetStars() {
+      STAR_ORDER.forEach(key => { state.stars[key] = false; });
+    }
+
+    function updateHud(visible, newlyEarnedKey = null) {
+      elHud.classList.toggle("hidden", !visible);
+      elHudName.textContent = "Halo, " + state.name + "!";
+
+      const total = countStars();
+      elHudStars.innerHTML = "";
+      elHudStars.setAttribute("aria-label", total + " dari 5 bintang terkumpul");
+
+      STAR_ORDER.forEach(key => {
+        const span = document.createElement("span");
+        span.className = "star-slot";
+        if (state.stars[key]) {
+          span.classList.add("earned");
+          span.textContent = "⭐";
+          if (key === newlyEarnedKey) span.classList.add("pop");
+        } else {
+          span.textContent = "☆";
+        }
+        elHudStars.appendChild(span);
+      });
+    }
+
+    function addButton(label, colorClass, onClick, skipClickSound = false) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = colorClass;
+      btn.textContent = label;
+      btn.addEventListener("click", () => {
+        ensureAudio();
+        if (!skipClickSound) playClick();
+        onClick();
+      });
+      elChoices.appendChild(btn);
+    }
+
+    function addDestinationButtons() {
+      if (!state.stars.biru)   addButton("Sungai Kristal 💧", "btn-blue", () => showScene("sungai"));
+      if (!state.stars.kuning) addButton("Kebun Apel 🍎", "btn-amber", () => showScene("kebun"));
+      if (!state.stars.hijau)  addButton("Pohon Burung Hantu 🦉", "btn-green", () => showScene("pohon"));
+      if (!state.stars.ungu)   addButton("Goa Kunang-Kunang 🔮", "btn-purple", () => showScene("goa"));
+      if (!state.stars.pink)   addButton("Padang Bunga Awan 🌸", "btn-pink", () => showScene("bunga"));
+    }
+
+    function render(emoji, title, story, options = {}) {
+      const { showInput = false, showHud = true, newlyEarned = null } = options;
+
+      elEmoji.textContent = emoji;
+      elTitle.textContent = title;
+      elStory.textContent = story.replaceAll("{nama}", state.name);
+
+      // Putar ulang efek muncul halus pada teks
+      elTitle.classList.remove("fade-pop");
+      elStory.classList.remove("fade-pop");
+      void elTitle.offsetWidth;
+      elTitle.classList.add("fade-pop");
+      elStory.classList.add("fade-pop");
+
+      elInput.classList.toggle("hidden", !showInput);
+      elChoices.innerHTML = "";
+      updateHud(showHud, newlyEarned);
+    }
+
+    function awardStar(key, nextScene) {
+      state.stars[key] = true;
+      playStar();
+      triggerStarBurst(18);
+      showScene(nextScene, key);
+    }
+
+    function wrongChoice(nextScene) {
+      playWrong();
+      showScene(nextScene);
+    }
+
+    function startGameFromInput() {
+      ensureAudio();
+      playClick();
+      state.name = elInput.value.trim() || "Anan";
+      showScene("gerbang");
+    }
+
+    elInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") startGameFromInput();
+    });
+
+    // --- Adegan & Alur Cerita (5 Level) ---
+    function showScene(id, newlyEarned = null) {
+      if (id !== "menang") {
+        stopRain();
+        elCard.classList.remove("celebrate");
+      }
+
+      if (id === "start") {
+        resetStars();
+        render(
+          "🌳🌈",
+          "Petualangan Hutan Pelangi",
+          "Tulis nama petualangmu, lalu bantu Kiki si Tupai menemukan 5 Bintang Pelangi!",
+          { showInput: true, showHud: false }
+        );
+        addButton("Mulai Petualangan! 🚀", "btn-primary", () => {
+          state.name = elInput.value.trim() || "Anan";
+          showScene("gerbang");
+        });
+      }
+
+      else if (id === "gerbang") {
+        render(
+          "🐿️✨",
+          "Gerbang Hutan Pelangi",
+          "Halo {nama}! Angin kencang meniup 5 bintang ke Sungai Kristal, Kebun Apel, Pohon Burung Hantu, Goa Kunang-Kunang, dan Padang Bunga Awan. Mau ke mana dulu?"
+        );
+        addDestinationButtons();
+      }
+
+      else if (id === "peta") {
+        const total = countStars();
+        if (total === STAR_ORDER.length) {
+          render(
+            "🌟🌟🌟",
+            "Semua Bintang Terkumpul!",
+            "Hebat sekali, {nama}! Kelima Bintang Pelangi sudah kembali lengkap. Ayo kita nyalakan pelanginya sekarang!"
+          );
+          addButton("Nyalakan Pelangi! 🌈", "btn-pink", () => showScene("menang"), true);
+          return;
+        }
+        render(
+          "🗺️🌿",
+          "Persimpangan Hutan",
+          "Keren, {nama}! Kamu sudah mengumpulkan " + total + " bintang. Masih ada " + (STAR_ORDER.length - total) + " bintang lagi. Pilih tujuan berikutnya:"
+        );
+        addDestinationButtons();
+      }
+
+      // Level 1: Sungai Kristal (Berhitung)
+      else if (id === "sungai") {
+        render(
+          "🦆💧",
+          "Teka-Teki Sungai Kristal",
+          "Bebek kecil ingin menyeberang sambil membawa Bintang Biru. Batu mana yang benar? 2 + 3 = ..."
+        );
+        addButton("Batu angka 4", "btn-blue", () => wrongChoice("sungai_coba"), true);
+        addButton("Batu angka 5", "btn-green", () => awardStar("biru", "sungai_menang"), true);
+        addButton("Batu angka 6", "btn-amber", () => wrongChoice("sungai_coba"), true);
+      }
+
+      else if (id === "sungai_coba") {
+        render(
+          "🦆💭",
+          "Hampir Benar!",
+          "Belum tepat, tidak apa-apa {nama}! Coba hitung jari tanganmu: 2 jari ditambah 3 jari jadi berapa ya?"
+        );
+        addButton("Coba Hitung Lagi 🔄", "btn-primary", () => showScene("sungai"));
+      }
+
+      else if (id === "sungai_menang") {
+        render(
+          "🦆💙⭐",
+          "Dapat Bintang Biru!",
+          "Betul! 2 + 3 = 5. Bebek kecil berhasil menyeberang dan memberikan Bintang Biru untuk {nama}!",
+          { newlyEarned }
+        );
+        addButton("Lanjut ke Peta Hutan 🗺️", "btn-primary", () => showScene("peta"));
+      }
+
+      // Level 2: Kebun Apel (Sopan Santun)
+      else if (id === "kebun") {
+        render(
+          "🐻🍎",
+          "Kebun Apel Beruang",
+          "Beruang Madu sedang menjaga Bintang Kuning di bawah pohon apel. Apa yang harus {nama} lakukan?"
+        );
+        addButton("Sapa sopan & minta izin 🙋", "btn-green", () => awardStar("kuning", "kebun_menang"), true);
+        addButton("Ambil diam-diam 🙈", "btn-amber", () => wrongChoice("kebun_sopan"), true);
+      }
+
+      else if (id === "kebun_sopan") {
+        render(
+          "🐻😮",
+          "Beruang Terkejut",
+          "Beruang Madu baik hati, tapi ia kaget kalau ada yang mengambil tanpa izin. Yuk coba sapa dengan sopan, {nama}!"
+        );
+        addButton("Kembali ke Kebun Apel 🔄", "btn-primary", () => showScene("kebun"));
+      }
+
+      else if (id === "kebun_menang") {
+        render(
+          "🐻💛⭐",
+          "Dapat Bintang Kuning!",
+          "Beruang tersenyum senang karena {nama} sangat sopan. Ia menghadiahkan apel manis dan Bintang Kuning!",
+          { newlyEarned }
+        );
+        addButton("Lanjut ke Peta Hutan 🗺️", "btn-primary", () => showScene("peta"));
+      }
+
+      // Level 3: Pohon Burung Hantu (Tebak Hewan)
+      else if (id === "pohon") {
+        render(
+          "🦉🌳",
+          "Tebakan Burung Hantu",
+          "Pak Burung Hantu punya Bintang Hijau. Tebak ya, {nama}: hewan apa yang berbelalai panjang dan suka menyemprot air?"
+        );
+        addButton("Gajah 🐘", "btn-green", () => awardStar("hijau", "pohon_menang"), true);
+        addButton("Jerapah 🦒", "btn-amber", () => wrongChoice("pohon_coba"), true);
+        addButton("Kelinci 🐰", "btn-blue", () => wrongChoice("pohon_coba"), true);
+      }
+
+      else if (id === "pohon_coba") {
+        render(
+          "🦉💡",
+          "Yuk Tebak Lagi!",
+          "Petunjuk dari Pak Burung Hantu: hewan ini bertubuh sangat besar dan telinganya lebar seperti kipas!"
+        );
+        addButton("Coba Jawab Lagi 🔄", "btn-primary", () => showScene("pohon"));
+      }
+
+      else if (id === "pohon_menang") {
+        render(
+          "🦉💚⭐",
+          "Dapat Bintang Hijau!",
+          "Tepat sekali! Jawabannya gajah. Pak Burung Hantu bangga pada {nama} dan memberikan Bintang Hijau!",
+          { newlyEarned }
+        );
+        addButton("Lanjut ke Peta Hutan 🗺️", "btn-primary", () => showScene("peta"));
+      }
+
+      // Level 4 BARU: Goa Kunang-Kunang (Campur Warna)
+      else if (id === "goa") {
+        render(
+          "🪲🔮",
+          "Goa Kunang-Kunang",
+          "Cahaya si Kunang-Kunang menjaga Bintang Ungu di dalam goa berkilau. Kalau warna Merah dicampur Kuning, jadinya warna apa ya?"
+        );
+        addButton("Biru 🔵", "btn-blue", () => wrongChoice("goa_coba"), true);
+        addButton("Oranye 🟠", "btn-amber", () => awardStar("ungu", "goa_menang"), true);
+        addButton("Ungu 🟣", "btn-purple", () => wrongChoice("goa_coba"), true);
+      }
+
+      else if (id === "goa_coba") {
+        render(
+          "✨💡",
+          "Coba Tebak Sekali Lagi!",
+          "Petunjuk dari Cahaya: bayangkan warna buah jeruk manis atau wortel yang segar!"
+        );
+        addButton("Kembali ke Goa 🔄", "btn-purple", () => showScene("goa"));
+      }
+
+      else if (id === "goa_menang") {
+        render(
+          "🪲💜⭐",
+          "Dapat Bintang Ungu!",
+          "Hore, benar sekali! Merah dicampur kuning menjadi oranye. Lentera goa menyala terang dan Bintang Ungu jadi milik {nama}!",
+          { newlyEarned }
+        );
+        addButton("Lanjut ke Peta Hutan 🗺️", "btn-primary", () => showScene("peta"));
+      }
+
+      // Level 5 BARU: Padang Bunga Awan (Tebak Pola)
+      else if (id === "bunga") {
+        render(
+          "🦋🌸",
+          "Padang Bunga Awan",
+          "Kupu-kupu penjaga Bintang Merah Muda menari membentuk pola: 🌸 🌼 🌸 🌼 🌸 ... Apa yang muncul berikutnya, {nama}?"
+        );
+        addButton("Bunga Kuning 🌼", "btn-amber", () => awardStar("pink", "bunga_menang"), true);
+        addButton("Bunga Merah Muda 🌸", "btn-pink", () => wrongChoice("bunga_coba"), true);
+        addButton("Daun Hijau 🍃", "btn-green", () => wrongChoice("bunga_coba"), true);
+      }
+
+      else if (id === "bunga_coba") {
+        render(
+          "🦋💭",
+          "Lihat Polanya Pelan-Pelan!",
+          "Urutannya bergantian ya, {nama}: merah muda, kuning, merah muda, kuning, merah muda... Nah, sesudah merah muda berarti?"
+        );
+        addButton("Coba Tebak Lagi 🔄", "btn-pink", () => showScene("bunga"));
+      }
+
+      else if (id === "bunga_menang") {
+        render(
+          "🦋💖⭐",
+          "Dapat Bintang Merah Muda!",
+          "Pintar sekali, {nama}! Bunga kuning melengkapi polanya. Kupu-kupu menari gembira dan menghadiahkan Bintang Merah Muda!",
+          { newlyEarned }
+        );
+        addButton("Lanjut ke Peta Hutan 🗺️", "btn-primary", () => showScene("peta"));
+      }
+
+      // Kemenangan Akhir
+      else if (id === "menang") {
+        elCard.classList.add("celebrate");
+        playWin();
+        startRain();
+        render(
+          "🌈🎉🐿️",
+          "Hore! Pelangi Menyala!",
+          "Terima kasih banyak, {nama}! Kelima bintang sudah bersinar dan Hutan Pelangi kembali cerah karena keberanian, kecerdasan, dan kebaikan hatimu!"
+        );
+        addButton("Hujan Bintang Lagi! ✨", "btn-pink", () => {
+          playStar();
+          triggerStarBurst(22);
+          spawnStarRain(14);
+        }, true);
+        addButton("Main Lagi dari Awal 🔄", "btn-primary", () => showScene("start"));
+      }
+    }
+
+    showScene("start");
+  </script>
+</body>
+</html>
