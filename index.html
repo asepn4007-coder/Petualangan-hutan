@@ -2,7 +2,11 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#0f172a" />
   <title>Blox Perang 3D - Anan</title>
   <style>
     * {
@@ -19,31 +23,34 @@
       width: 100%;
       height: 100%;
       overflow: hidden;
+      overscroll-behavior: none;
       background: #0f172a;
       color: #f8fafc;
       touch-action: none;
     }
 
     .app {
-      position: relative;
+      position: fixed;
+      inset: 0;
       width: 100%;
       height: 100vh;
       height: 100dvh;
       display: flex;
       flex-direction: column;
       background: #0f172a;
+      overflow: hidden;
     }
 
-    /* HUD Atas */
+    /* HUD Atas (Mode Portrait) */
     .hud {
       position: relative;
-      z-index: 20;
+      z-index: 25;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 5px;
-      padding: 6px 8px;
-      background: rgba(15, 23, 42, 0.9);
+      padding: calc(6px + env(safe-area-inset-top)) calc(8px + env(safe-area-inset-right)) 6px calc(8px + env(safe-area-inset-left));
+      background: rgba(15, 23, 42, 0.92);
       border-bottom: 2px solid rgba(148, 163, 184, 0.28);
       flex-shrink: 0;
     }
@@ -53,17 +60,17 @@
       flex-direction: column;
       gap: 3px;
       flex: 1;
-      max-width: 145px;
-      min-width: 96px;
+      max-width: 142px;
+      min-width: 92px;
     }
 
     .bar-wrap {
       position: relative;
       height: 13px;
       border-radius: 999px;
-      background: rgba(255, 255, 255, 0.14);
+      background: rgba(15, 23, 42, 0.65);
       overflow: hidden;
-      border: 1px solid rgba(255, 255, 255, 0.22);
+      border: 1px solid rgba(255, 255, 255, 0.28);
     }
 
     .bar-fill {
@@ -98,17 +105,18 @@
     }
 
     .wave-pill {
-      background: #1e293b;
+      background: rgba(15, 23, 42, 0.85);
       border: 1px solid #38bdf8;
       color: #7dd3fc;
-      padding: 2px 7px;
+      padding: 2px 8px;
       border-radius: 999px;
-      font-size: 10.5px;
+      font-size: 10px;
     }
 
     .score-line {
       color: #fde047;
-      font-size: 10.5px;
+      font-size: 10px;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
     }
 
     .hud-right {
@@ -121,9 +129,9 @@
       height: 30px;
       min-width: 30px;
       padding: 0 6px;
-      border: none;
+      border: 1px solid rgba(255, 255, 255, 0.22);
       border-radius: 8px;
-      background: rgba(255, 255, 255, 0.15);
+      background: rgba(30, 41, 59, 0.82);
       color: #f8fafc;
       font-size: 12px;
       font-weight: 900;
@@ -134,10 +142,17 @@
     }
 
     .icon-btn.cam-btn {
-      background: #2563eb;
-      border: 1px solid #93c5fd;
+      background: rgba(37, 99, 235, 0.9);
+      border-color: #93c5fd;
     }
-
+    .icon-btn.fs-btn {
+      background: rgba(16, 185, 129, 0.86);
+      border-color: #6ee7b7;
+    }
+    .icon-btn.sound-off {
+      background: rgba(127, 29, 29, 0.85);
+      border-color: #fca5a5;
+    }
     .icon-btn:active { transform: scale(0.92); }
 
     /* Area 3D */
@@ -166,7 +181,7 @@
       position: absolute;
       top: 8px;
       left: 10px;
-      right: 98px;
+      right: 100px;
       z-index: 12;
       background: rgba(15, 23, 42, 0.84);
       border: 2px solid #f59e0b;
@@ -204,9 +219,9 @@
       background: rgba(15, 23, 42, 0.88);
       border: 2px solid #facc15;
       color: #fde047;
-      padding: 7px 16px;
+      padding: 6px 14px;
       border-radius: 14px;
-      font-size: 15px;
+      font-size: 14px;
       font-weight: 900;
       pointer-events: none;
       white-space: nowrap;
@@ -223,15 +238,16 @@
       z-index: 11;
       background: rgba(250, 204, 21, 0.94);
       color: #0f172a;
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 900;
       padding: 3px 10px;
       border-radius: 999px;
       pointer-events: none;
+      white-space: nowrap;
     }
     .buff-pill.hidden { display: none; }
 
-    /* Panel Kontrol Sentuh Bawah */
+    /* Panel Kontrol Sentuh (Mode Portrait) */
     .controls {
       position: relative;
       z-index: 20;
@@ -239,7 +255,7 @@
       display: flex;
       flex-direction: column;
       gap: 5px;
-      padding: 6px 8px 10px;
+      padding: 6px calc(8px + env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) calc(8px + env(safe-area-inset-left));
       background: rgba(15, 23, 42, 0.94);
       border-top: 2px solid rgba(148, 163, 184, 0.24);
       touch-action: none;
@@ -255,18 +271,19 @@
     }
 
     .wpn-btn {
-      border: 2px solid rgba(148, 163, 184, 0.3);
-      background: #1e293b;
-      color: #cbd5e1;
+      border: 2px solid rgba(148, 163, 184, 0.35);
+      background: rgba(30, 41, 59, 0.88);
+      color: #e2e8f0;
       border-radius: 10px;
-      padding: 5px 4px;
-      font-size: 11.5px;
+      padding: 5px 6px;
+      font-size: 11px;
       font-weight: 900;
       cursor: pointer;
+      white-space: nowrap;
     }
 
     .wpn-btn.active {
-      background: #2563eb;
+      background: rgba(37, 99, 235, 0.94);
       border-color: #93c5fd;
       color: #fff;
       box-shadow: 0 0 10px rgba(59, 130, 246, 0.55);
@@ -284,12 +301,12 @@
 
     .joy-zone {
       position: relative;
-      width: 116px;
-      height: 116px;
+      width: 112px;
+      height: 112px;
       flex-shrink: 0;
       border-radius: 50%;
-      background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0.03) 72%);
-      border: 2px solid rgba(148, 163, 184, 0.42);
+      background: radial-gradient(circle, rgba(255,255,255,0.14) 0%, rgba(15,23,42,0.22) 72%);
+      border: 2px solid rgba(255, 255, 255, 0.42);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -297,12 +314,12 @@
     }
 
     .joy-knob {
-      width: 48px;
-      height: 48px;
+      width: 46px;
+      height: 46px;
       border-radius: 50%;
-      background: radial-gradient(circle at 35% 35%, #60a5fa, #1d4ed8);
-      border: 3px solid rgba(255, 255, 255, 0.72);
-      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.45);
+      background: radial-gradient(circle at 35% 35%, rgba(96,165,250,0.95), rgba(29,78,216,0.92));
+      border: 3px solid rgba(255, 255, 255, 0.8);
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4);
       pointer-events: none;
     }
 
@@ -316,7 +333,7 @@
 
     .action-cluster {
       position: relative;
-      width: 162px;
+      width: 164px;
       height: 126px;
       flex-shrink: 0;
     }
@@ -325,15 +342,15 @@
       position: absolute;
       right: 0;
       bottom: 0;
-      width: 74px;
-      height: 74px;
+      width: 72px;
+      height: 72px;
       border-radius: 50%;
-      border: 4px solid rgba(255, 255, 255, 0.42);
-      background: radial-gradient(circle at 32% 30%, #f87171, #dc2626);
+      border: 3.5px solid rgba(255, 255, 255, 0.55);
+      background: radial-gradient(circle at 32% 30%, rgba(248,113,113,0.92), rgba(220,38,38,0.9));
       color: #fff;
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 900;
-      box-shadow: 0 5px 0 #7f1d1d, 0 8px 18px rgba(0, 0, 0, 0.45);
+      box-shadow: 0 5px 0 rgba(127, 29, 29, 0.85), 0 8px 18px rgba(0, 0, 0, 0.4);
       cursor: pointer;
       display: flex;
       flex-direction: column;
@@ -345,18 +362,18 @@
     .btn-fire span { font-size: 18px; }
     .btn-fire.pressed {
       transform: translateY(3px);
-      box-shadow: 0 2px 0 #7f1d1d;
-      filter: brightness(1.1);
+      box-shadow: 0 2px 0 rgba(127, 29, 29, 0.9);
+      filter: brightness(1.12);
     }
 
     .btn-sub {
       position: absolute;
-      width: 48px;
-      height: 48px;
+      width: 46px;
+      height: 46px;
       border-radius: 50%;
-      border: 2.5px solid rgba(255, 255, 255, 0.36);
+      border: 2.5px solid rgba(255, 255, 255, 0.48);
       color: #fff;
-      font-size: 9px;
+      font-size: 8.5px;
       font-weight: 900;
       cursor: pointer;
       display: flex;
@@ -364,50 +381,53 @@
       align-items: center;
       justify-content: center;
       line-height: 1.05;
-      box-shadow: 0 4px 0 rgba(0, 0, 0, 0.45);
+      box-shadow: 0 4px 0 rgba(0, 0, 0, 0.4);
       touch-action: none;
     }
     .btn-sub span { font-size: 14px; }
-    .btn-sub.cd { filter: grayscale(0.7) brightness(0.7); }
+    .btn-sub.cd { filter: grayscale(0.75) brightness(0.72); }
     .btn-sub:active { transform: translateY(2px); }
 
     .btn-jump {
-      right: 12px;
+      right: 8px;
       top: 0;
-      background: radial-gradient(circle at 30% 30%, #38bdf8, #0284c7);
+      background: radial-gradient(circle at 30% 30%, rgba(56,189,248,0.92), rgba(2,132,199,0.88));
     }
     .btn-dash {
-      left: 34px;
-      top: 16px;
-      background: radial-gradient(circle at 30% 30%, #34d399, #059669);
+      left: 38px;
+      top: 18px;
+      background: radial-gradient(circle at 30% 30%, rgba(52,211,153,0.92), rgba(5,150,105,0.88));
     }
     .btn-bomb {
       left: 0;
-      bottom: 6px;
-      background: radial-gradient(circle at 30% 30%, #fbbf24, #d97706);
+      bottom: 4px;
+      background: radial-gradient(circle at 30% 30%, rgba(251,191,36,0.92), rgba(217,119,6,0.88));
     }
 
     /* Overlay Menu */
     .overlay {
-      position: absolute;
+      position: fixed;
       inset: 0;
-      z-index: 30;
-      background: rgba(15, 23, 42, 0.72);
+      z-index: 40;
+      background: rgba(15, 23, 42, 0.68);
       backdrop-filter: blur(4px);
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 16px;
+      padding: calc(10px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left));
+      overflow-y: auto;
     }
     .overlay.hidden { display: none; }
 
     .modal {
       width: 100%;
       max-width: 340px;
+      max-height: 92dvh;
+      overflow-y: auto;
       background: #fff;
       color: #0f172a;
-      border-radius: 22px;
-      padding: 18px 16px;
+      border-radius: 20px;
+      padding: 16px 14px;
       text-align: center;
       box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5);
       border: 4px solid #38bdf8;
@@ -417,32 +437,32 @@
       display: inline-block;
       background: #2563eb;
       color: #fff;
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 900;
       padding: 3px 10px;
       border-radius: 999px;
-      margin-bottom: 6px;
+      margin-bottom: 5px;
     }
 
     .modal h1, .modal h2 {
-      margin: 0 0 6px;
-      font-size: 22px;
+      margin: 0 0 5px;
+      font-size: 21px;
     }
     .modal p {
-      margin: 0 0 10px;
-      font-size: 12.5px;
-      line-height: 1.45;
+      margin: 0 0 8px;
+      font-size: 12px;
+      line-height: 1.4;
       color: #334155;
     }
     .modal input {
       width: 100%;
-      padding: 10px 12px;
-      font-size: 15px;
+      padding: 9px 12px;
+      font-size: 14.5px;
       font-weight: bold;
       text-align: center;
       border: 2px solid #cbd5e1;
       border-radius: 12px;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
       outline: none;
       user-select: text;
       -webkit-user-select: text;
@@ -452,19 +472,19 @@
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 6px;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
     .stat-box {
       background: #f1f5f9;
       border-radius: 10px;
-      padding: 6px 4px;
-      font-size: 10px;
+      padding: 5px 4px;
+      font-size: 9.5px;
       color: #475569;
       font-weight: bold;
     }
     .stat-box b {
       display: block;
-      font-size: 15px;
+      font-size: 14px;
       color: #0f172a;
       margin-top: 2px;
     }
@@ -473,9 +493,9 @@
     .btn-main, .btn-alt {
       width: 100%;
       border: none;
-      border-radius: 14px;
-      padding: 12px;
-      font-size: 14.5px;
+      border-radius: 13px;
+      padding: 11px 10px;
+      font-size: 14px;
       font-weight: 900;
       color: #fff;
       cursor: pointer;
@@ -486,13 +506,160 @@
 
     @media (max-width: 375px) {
       .pc-hint { display: none; }
-      .joy-zone { width: 108px; height: 108px; }
+      .joy-zone { width: 104px; height: 104px; }
+    }
+
+    /* =========================================================================
+       MODE HP MIRING (LANDSCAPE) — 100% FULL LAYAR + TOMBOL MENGAMBANG
+       ========================================================================= */
+    @media (orientation: landscape) and (max-height: 620px) {
+      .stage {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100vh;
+        height: 100dvh;
+        z-index: 1;
+      }
+
+      .hud {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        z-index: 25;
+        background: transparent;
+        border-bottom: none;
+        padding: calc(6px + env(safe-area-inset-top)) calc(10px + env(safe-area-inset-right)) 0 calc(10px + env(safe-area-inset-left));
+        pointer-events: none;
+      }
+
+      .hud-left {
+        max-width: 140px;
+        background: rgba(15, 23, 42, 0.45);
+        padding: 4px 6px;
+        border-radius: 10px;
+        border: 1px solid rgba(255, 255, 255, 0.16);
+      }
+
+      .hud-mid {
+        flex-direction: row;
+        gap: 6px;
+        background: rgba(15, 23, 42, 0.52);
+        padding: 4px 10px;
+        border-radius: 999px;
+        border: 1px solid rgba(255, 255, 255, 0.18);
+      }
+
+      .hud-right {
+        pointer-events: auto;
+        gap: 5px;
+      }
+
+      .icon-btn {
+        height: 32px;
+        min-width: 32px;
+        background: rgba(15, 23, 42, 0.68);
+        backdrop-filter: blur(2px);
+      }
+
+      /* Kontrol mengambang transparan di pojok kiri/kanan/bawah tengah */
+      .controls {
+        position: fixed;
+        inset: 0;
+        z-index: 20;
+        background: transparent;
+        border-top: none;
+        padding: 0;
+        pointer-events: none;
+      }
+
+      .pc-hint { display: none; }
+
+      .weapon-bar {
+        position: fixed;
+        left: 50%;
+        bottom: calc(8px + env(safe-area-inset-bottom));
+        transform: translateX(-50%);
+        width: auto;
+        display: flex;
+        gap: 5px;
+        pointer-events: auto;
+        margin: 0;
+      }
+
+      .wpn-btn {
+        padding: 5px 10px;
+        font-size: 11px;
+        border-radius: 999px;
+        background: rgba(15, 23, 42, 0.62);
+        backdrop-filter: blur(2px);
+      }
+
+      .pad-row {
+        display: contents;
+      }
+
+      .joy-zone {
+        position: fixed;
+        left: calc(14px + env(safe-area-inset-left));
+        bottom: calc(14px + env(safe-area-inset-bottom));
+        width: 106px;
+        height: 106px;
+        pointer-events: auto;
+        background: radial-gradient(circle, rgba(255,255,255,0.12) 0%, rgba(15,23,42,0.22) 72%);
+        border-color: rgba(255, 255, 255, 0.45);
+      }
+
+      .action-cluster {
+        position: fixed;
+        right: calc(14px + env(safe-area-inset-right));
+        bottom: calc(12px + env(safe-area-inset-bottom));
+        width: 164px;
+        height: 126px;
+        pointer-events: auto;
+      }
+
+      .btn-fire, .btn-sub { opacity: 0.88; }
+      .btn-fire.pressed, .btn-sub:active { opacity: 1; }
+
+      .boss-bar-wrap {
+        top: calc(44px + env(safe-area-inset-top));
+        left: 50%;
+        right: auto;
+        transform: translateX(-50%);
+        width: min(300px, 46vw);
+      }
+
+      .wave-toast {
+        top: 22%;
+        font-size: 13px;
+        padding: 5px 12px;
+      }
+
+      .buff-pill {
+        bottom: calc(48px + env(safe-area-inset-bottom));
+      }
+
+      /* Modal ringkas agar tidak terpotong di layar pendek */
+      .modal {
+        max-width: 470px;
+        padding: 12px 16px;
+        border-radius: 18px;
+      }
+      .modal h1, .modal h2 { font-size: 18px; margin-bottom: 3px; }
+      .modal p { font-size: 11px; margin-bottom: 6px; line-height: 1.3; }
+      .modal input { padding: 7px 10px; font-size: 13.5px; margin-bottom: 6px; }
+      .stats-grid { margin-bottom: 7px; gap: 5px; }
+      .stat-box { padding: 4px; font-size: 9px; }
+      .stat-box b { font-size: 13px; }
+      .btn-main, .btn-alt { padding: 9px 10px; font-size: 13px; }
     }
   </style>
 </head>
 <body>
   <div class="app">
-    <div class="hud">
+    <div id="hudBar" class="hud">
       <div class="hud-left">
         <div class="bar-wrap">
           <div id="hpFill" class="bar-fill hp-fill"></div>
@@ -509,8 +676,9 @@
         <span id="scoreBadge" class="score-line">Skor 0 · KO 0</span>
       </div>
 
-      <div class="hud-right">
+      <div id="hudRight" class="hud-right">
         <button id="btnCam" class="icon-btn cam-btn" type="button" title="Ganti Kamera 3P/1P">3P</button>
+        <button id="btnFs" class="icon-btn fs-btn" type="button" title="Full Layar Miring">⛶</button>
         <button id="btnPause" class="icon-btn" type="button" title="Menu">☰</button>
         <button id="btnSound" class="icon-btn" type="button" title="Suara">🔊</button>
       </div>
@@ -527,10 +695,6 @@
 
       <div id="waveToast" class="wave-toast hidden">GELOMBANG 1</div>
       <div id="buffPill" class="buff-pill hidden">⚡ RAPID FIRE</div>
-
-      <div id="overlay" class="overlay">
-        <div id="modal" class="modal"></div>
-      </div>
     </div>
 
     <div class="controls" oncontextmenu="return false;">
@@ -546,7 +710,7 @@
         </div>
 
         <div class="pc-hint">
-          Geser layar 3D<br/>untuk putar kamera!<br/>PC: WASD · Q/E · Space
+          Geser layar 3D<br/>untuk putar kamera!<br/>Miringkan HP = Full Layar
         </div>
 
         <div class="action-cluster">
@@ -565,17 +729,21 @@
         </div>
       </div>
     </div>
+
+    <div id="overlay" class="overlay">
+      <div id="modal" class="modal"></div>
+    </div>
   </div>
 
   <script>
     // =========================================================================
     // KONFIGURASI GAME 3D
     // =========================================================================
-    const HALF_W = 35; // Arena X: -35 .. +35
-    const HALF_D = 27; // Arena Z: -27 .. +27
+    const HALF_W = 35;
+    const HALF_D = 27;
     const GRAVITY = -26;
     const JUMP_VEL = 11.4;
-    const SAVE_KEY = "blox_perang_3d_anan_v1";
+    const SAVE_KEY = "blox_perang_3d_anan_v2";
 
     const WEAPONS = [
       { id: 0, name: "Rifle",   rate: 0.14, dmg: 22, speed: 54, spread: 0.032, pellets: 1, range: 48, color: [1.0, 0.9, 0.25], splash: 0,   size: 0.24 },
@@ -591,15 +759,13 @@
     ];
 
     const RED_SPAWNS = [
-      { x: 29, z: -18 },
-      { x: 29, z: 0 },
-      { x: 29, z: 18 },
-      { x: 8,  z: -22 },
-      { x: 8,  z: 22 }
+      { x: 29, z: -18 }, { x: 29, z: 0 }, { x: 29, z: 18 },
+      { x: 8,  z: -22 }, { x: 8,  z: 22 }
     ];
 
     // DOM
     const stage = document.getElementById("stage");
+    const hudRight = document.getElementById("hudRight");
     const glCv = document.getElementById("glCv");
     const hudCv = document.getElementById("hudCv");
     const hctx = hudCv.getContext("2d");
@@ -618,6 +784,7 @@
     const modal = document.getElementById("modal");
 
     const btnCam = document.getElementById("btnCam");
+    const btnFs = document.getElementById("btnFs");
     const btnPause = document.getElementById("btnPause");
     const btnSound = document.getElementById("btnSound");
     const wpnBtns = Array.from(document.querySelectorAll(".wpn-btn"));
@@ -629,6 +796,8 @@
     const btnBomb = document.getElementById("btnBomb");
     const dashCdTxt = document.getElementById("dashCdTxt");
     const bombCdTxt = document.getElementById("bombCdTxt");
+
+    const landMQ = window.matchMedia("(orientation: landscape) and (max-height: 620px)");
 
     // =========================================================================
     // ENGINE WEBGL 3D (MURNI, TANPA FILE LUAR)
@@ -673,14 +842,12 @@
         vec3 col = uColor;
 
         if (uMode > 0.5 && uMode < 1.5) {
-          // Ground Roblox Baseplate: Rumput + Studs + Markas Tim
           vec2 tile = floor(vWorldPos.xz / 4.0);
           float checker = mod(tile.x + tile.y, 2.0);
           vec3 grassA = vec3(0.30, 0.56, 0.14);
           vec3 grassB = vec3(0.34, 0.62, 0.16);
           col = mix(grassA, grassB, checker);
 
-          // Base biru (barat) & merah (timur)
           if (vWorldPos.x < -21.0 && abs(vWorldPos.z) < 16.0) {
             col = mix(vec3(0.16, 0.36, 0.78), vec3(0.21, 0.43, 0.88), checker);
             if (vWorldPos.x > -21.8 || abs(vWorldPos.z) > 15.2) col = vec3(0.55, 0.80, 1.0);
@@ -692,7 +859,6 @@
             if (abs(vWorldPos.x) > 10.2 || abs(vWorldPos.z) > 10.2) col = vec3(0.95, 0.78, 0.15);
           }
 
-          // Pola grid halus & stud Roblox
           vec2 f = fract(vWorldPos.xz / 2.0) - 0.5;
           float dStud = length(f);
           float stud = smoothstep(0.26, 0.21, dStud) - smoothstep(0.20, 0.14, dStud);
@@ -700,7 +866,6 @@
           float edge = max(step(0.46, abs(f.x)), step(0.46, abs(f.y)));
           col *= (1.0 - 0.08 * edge);
         } else if (uMode > 1.5 && uMode < 2.5) {
-          // Peti kayu Roblox (bingkai + silang X)
           vec2 uv = vLocalPos.xy;
           if (abs(vNormal.x) > 0.5) uv = vLocalPos.zy;
           else if (abs(vNormal.y) > 0.5) uv = vLocalPos.xz;
@@ -709,20 +874,17 @@
           float dark = max(border, diag * 0.75);
           col = mix(col, col * 0.56, dark);
         } else if (uMode > 2.5 && uMode < 3.5) {
-          // Tembok beton / bunker dengan garis panel & strip kuning bawah
           float stripe = step(abs(vLocalPos.y + 0.36), 0.05);
           vec2 f = abs(fract(vWorldPos.xz * 0.5 + 0.5) - 0.5);
           float seam = max(step(0.47, f.x), step(0.47, f.y));
           col = mix(col, col * 0.85, seam * 0.5);
           col = mix(col, vec3(0.95, 0.72, 0.12), stripe * (1.0 - abs(vNormal.y)));
         } else if (uMode > 3.5 && uMode < 4.5) {
-          // Karung pasir berlapis
           float row = abs(sin(vLocalPos.y * 14.0));
           col *= (0.82 + 0.22 * row);
         }
 
         if (uMode > 4.5) {
-          // Emissive / bayangan / efek ledakan
           gl_FragColor = vec4(mix(col, vec3(1.0), uFlash), uAlpha);
           return;
         }
@@ -733,11 +895,8 @@
         float hemi = 0.52 + 0.48 * N.y;
         float light = 0.38 * hemi + 0.64 * diff;
         vec3 lit = col * light;
-
-        // Kilat putih saat kena tembak
         lit = mix(lit, vec3(1.0, 1.0, 1.0), uFlash);
 
-        // Fog jarak ke warna langit
         float dist = length(uCamPos - vWorldPos);
         float fog = clamp((dist - 36.0) / 72.0, 0.0, 1.0);
         lit = mix(lit, uFogColor, fog);
@@ -756,10 +915,7 @@
         const sh = gl.createShader(type);
         gl.shaderSource(sh, src);
         gl.compileShader(sh);
-        if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
-          console.error(gl.getShaderInfoLog(sh));
-          return null;
-        }
+        if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) return null;
         return sh;
       }
       const vs = compile(gl.VERTEX_SHADER, VS_SRC);
@@ -785,19 +941,12 @@
       uAlpha = gl.getUniformLocation(prog, "uAlpha");
       uMode = gl.getUniformLocation(prog, "uMode");
 
-      // Unit cube 36 vertices (CCW)
       const P = new Float32Array([
-        // +Z front
         -0.5,-0.5, 0.5,  0.5,-0.5, 0.5,  0.5, 0.5, 0.5, -0.5,-0.5, 0.5,  0.5, 0.5, 0.5, -0.5, 0.5, 0.5,
-        // -Z back
          0.5,-0.5,-0.5, -0.5,-0.5,-0.5, -0.5, 0.5,-0.5,  0.5,-0.5,-0.5, -0.5, 0.5,-0.5,  0.5, 0.5,-0.5,
-        // +Y top
         -0.5, 0.5, 0.5,  0.5, 0.5, 0.5,  0.5, 0.5,-0.5, -0.5, 0.5, 0.5,  0.5, 0.5,-0.5, -0.5, 0.5,-0.5,
-        // -Y bottom
         -0.5,-0.5,-0.5,  0.5,-0.5,-0.5,  0.5,-0.5, 0.5, -0.5,-0.5,-0.5,  0.5,-0.5, 0.5, -0.5,-0.5, 0.5,
-        // +X right
          0.5,-0.5, 0.5,  0.5,-0.5,-0.5,  0.5, 0.5,-0.5,  0.5,-0.5, 0.5,  0.5, 0.5,-0.5,  0.5, 0.5, 0.5,
-        // -X left
         -0.5,-0.5,-0.5, -0.5,-0.5, 0.5, -0.5, 0.5, 0.5, -0.5,-0.5,-0.5, -0.5, 0.5, 0.5, -0.5, 0.5,-0.5
       ]);
       const N = new Float32Array([
@@ -831,7 +980,6 @@
       return true;
     }
 
-    // Operasi Matriks 4x4 (column-major)
     const _proj = new Float32Array(16);
     const _view = new Float32Array(16);
     const _vp   = new Float32Array(16);
@@ -839,9 +987,7 @@
     const _t1   = new Float32Array(16);
     const _t2   = new Float32Array(16);
 
-    function mId(o) {
-      o.fill(0); o[0] = o[5] = o[10] = o[15] = 1; return o;
-    }
+    function mId(o) { o.fill(0); o[0] = o[5] = o[10] = o[15] = 1; return o; }
     function mMul(o, a, b) {
       const r = new Float32Array(16);
       for (let c = 0; c < 4; c++) {
@@ -858,10 +1004,8 @@
       const f = 1 / Math.tan(fovy / 2);
       const nf = 1 / (near - far);
       o.fill(0);
-      o[0] = f / aspect;
-      o[5] = f;
-      o[10] = (far + near) * nf;
-      o[11] = -1;
+      o[0] = f / aspect; o[5] = f;
+      o[10] = (far + near) * nf; o[11] = -1;
       o[14] = (2 * far * near) * nf;
       return o;
     }
@@ -917,7 +1061,6 @@
       gl.drawArrays(gl.TRIANGLES, 0, 36);
     }
 
-    // Menggambar bagian tubuh berdasarkan pivot lokal karakter + ayunan (X)
     function drawCharPart(c, yaw, lx, ly, lz, pivX, pivY, pivZ, swingX, sx, sy, sz, col, flash) {
       mId(_m);
       _m[12] = c.x; _m[13] = c.y; _m[14] = c.z;
@@ -960,9 +1103,14 @@
     }
 
     // =========================================================================
-    // AUDIO PROSEDURAL
+    // AUDIO PROSEDURAL LANTANG + UNLOCK OTOMATIS UNTUK HP (ANDROID & IPHONE)
     // =========================================================================
     let audioCtx = null;
+    let masterGain = null;
+    let noiseBuffer = null;
+    let audioUnlocked = false;
+    let silentAudioEl = null;
+
     let saveData = loadSave();
 
     function loadSave() {
@@ -982,44 +1130,201 @@
     function persistSave() {
       try { localStorage.setItem(SAVE_KEY, JSON.stringify(saveData)); } catch (e) {}
     }
+
+    function updateSoundBtn() {
+      btnSound.textContent = saveData.sound ? "🔊" : "🔇";
+      btnSound.classList.toggle("sound-off", !saveData.sound);
+    }
+
     function ensureAudio() {
+      try {
+        if (navigator.audioSession && navigator.audioSession.type !== "playback") {
+          navigator.audioSession.type = "playback";
+        }
+      } catch (e) {}
+
       try {
         if (!audioCtx) {
           const AC = window.AudioContext || window.webkitAudioContext;
-          if (AC) audioCtx = new AC();
+          if (!AC) return false;
+          audioCtx = new AC();
+
+          const comp = audioCtx.createDynamicsCompressor();
+          comp.threshold.value = -14;
+          comp.knee.value = 18;
+          comp.ratio.value = 6;
+          comp.attack.value = 0.003;
+          comp.release.value = 0.12;
+
+          masterGain = audioCtx.createGain();
+          masterGain.gain.value = 0.95;
+
+          masterGain.connect(comp);
+          comp.connect(audioCtx.destination);
+
+          // Buat buffer noise putih 1 detik untuk efek tembakan & ledakan tajam
+          const len = audioCtx.sampleRate;
+          noiseBuffer = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+          const data = noiseBuffer.getChannelData(0);
+          for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
         }
-        if (audioCtx && audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
-      } catch (e) {}
+
+        if (audioCtx.state === "suspended" || audioCtx.state === "interrupted") {
+          audioCtx.resume().catch(() => {});
+        }
+
+        if (!audioUnlocked && audioCtx) {
+          audioUnlocked = true;
+          // Silent buffer 1 sample agar iOS Safari/WebView langsung membuka jalur audio
+          const b = audioCtx.createBuffer(1, 1, 22050);
+          const s = audioCtx.createBufferSource();
+          s.buffer = b;
+          s.connect(audioCtx.destination);
+          s.start(0);
+
+          // Elemen <audio> silent kecil sebagai pengunci audio session mobile
+          if (!silentAudioEl) {
+            silentAudioEl = new Audio("data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA");
+            silentAudioEl.volume = 0.01;
+            silentAudioEl.setAttribute("playsinline", "");
+            silentAudioEl.play().catch(() => {});
+          }
+        }
+        return true;
+      } catch (e) {
+        return false;
+      }
     }
-    function tone(freq, delay, dur, type = "square", vol = 0.055, slide = null) {
-      if (!saveData.sound || !audioCtx) return;
+
+    // Unlock audio di sentuhan pertama mana pun di layar HP
+    ["touchstart", "touchend", "pointerdown", "click", "keydown"].forEach(ev => {
+      window.addEventListener(ev, () => {
+        if (!audioUnlocked || (audioCtx && audioCtx.state !== "running")) {
+          ensureAudio();
+        }
+      }, { passive: true, capture: true });
+    });
+
+    function tone(freq, delay = 0, dur = 0.1, type = "square", vol = 0.24, slide = null) {
+      if (!saveData.sound || !audioCtx || !masterGain) return;
+      if (audioCtx.state !== "running") {
+        audioCtx.resume().catch(() => {});
+      }
       try {
         const t = audioCtx.currentTime + delay;
         const o = audioCtx.createOscillator();
         const g = audioCtx.createGain();
-        o.type = type; o.frequency.setValueAtTime(freq, t);
-        if (slide) o.frequency.exponentialRampToValueAtTime(slide, t + dur);
+        o.type = type;
+        o.frequency.setValueAtTime(Math.max(40, freq), t);
+        if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(30, slide), t + dur);
         g.gain.setValueAtTime(0.0001, t);
-        g.gain.exponentialRampToValueAtTime(vol, t + 0.01);
+        g.gain.linearRampToValueAtTime(vol, t + Math.min(0.008, dur * 0.25));
         g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-        o.connect(g); g.connect(audioCtx.destination);
-        o.start(t); o.stop(t + dur + 0.02);
+        o.connect(g);
+        g.connect(masterGain);
+        o.start(t);
+        o.stop(t + dur + 0.02);
       } catch (e) {}
     }
+
+    function playNoise(dur = 0.12, vol = 0.3, filterType = "bandpass", freqStart = 1800, freqEnd = 420, delay = 0) {
+      if (!saveData.sound || !audioCtx || !masterGain || !noiseBuffer) return;
+      try {
+        const t = audioCtx.currentTime + delay;
+        const src = audioCtx.createBufferSource();
+        src.buffer = noiseBuffer;
+        const flt = audioCtx.createBiquadFilter();
+        flt.type = filterType;
+        flt.frequency.setValueAtTime(Math.max(80, freqStart), t);
+        flt.frequency.exponentialRampToValueAtTime(Math.max(60, freqEnd), t + dur);
+        flt.Q.value = 0.9;
+        const g = audioCtx.createGain();
+        g.gain.setValueAtTime(vol, t);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        src.connect(flt);
+        flt.connect(g);
+        g.connect(masterGain);
+        src.start(t);
+        src.stop(t + dur + 0.02);
+      } catch (e) {}
+    }
+
     const sfx = {
-      rifle: () => tone(520 + Math.random()*80, 0, 0.06, "sawtooth", 0.04, 180),
-      shotgun: () => { tone(190, 0, 0.14, "sawtooth", 0.08, 52); tone(320, 0, 0.08, "square", 0.045, 75); },
-      rpg: () => tone(240, 0, 0.22, "sawtooth", 0.08, 88),
-      boom: () => { tone(125, 0, 0.36, "sawtooth", 0.12, 32); tone(85, 0.04, 0.32, "triangle", 0.1, 26); },
-      jump: () => tone(280, 0, 0.12, "triangle", 0.06, 560),
-      dash: () => tone(390, 0, 0.12, "triangle", 0.06, 780),
-      hit: () => tone(300, 0, 0.04, "triangle", 0.03, 140),
-      hurt: () => tone(175, 0, 0.14, "sawtooth", 0.075, 72),
-      ko: () => { tone(420, 0, 0.08, "square", 0.055, 680); tone(680, 0.06, 0.12, "triangle", 0.05, 280); },
-      pickup: () => { tone(523, 0, 0.08, "triangle", 0.08); tone(784, 0.07, 0.14, "triangle", 0.08); },
-      wave: () => [392, 523, 659].forEach((n, i) => tone(n, i*0.09, 0.22, "triangle", 0.08)),
-      victory: () => [523, 659, 784, 1046, 1318].forEach((n, i) => tone(n, i*0.1, 0.32, "triangle", 0.09))
+      click:   () => tone(620, 0, 0.05, "triangle", 0.2, 860),
+      rifle:   () => {
+        playNoise(0.065, 0.32, "bandpass", 2400 + Math.random()*500, 680);
+        tone(220 + Math.random()*40, 0, 0.06, "sawtooth", 0.2, 82);
+      },
+      shotgun: () => {
+        playNoise(0.18, 0.52, "lowpass", 2100, 220);
+        tone(145, 0, 0.16, "sawtooth", 0.38, 42);
+      },
+      rpg:     () => {
+        playNoise(0.26, 0.42, "bandpass", 900, 240);
+        tone(190, 0, 0.24, "sawtooth", 0.28, 68);
+      },
+      boom:    () => {
+        playNoise(0.45, 0.62, "lowpass", 950, 95);
+        tone(110, 0, 0.38, "sawtooth", 0.44, 28);
+        tone(72, 0.05, 0.36, "triangle", 0.36, 24);
+      },
+      jump:    () => tone(260, 0, 0.13, "triangle", 0.26, 590),
+      dash:    () => {
+        playNoise(0.12, 0.24, "highpass", 1200, 3200);
+        tone(380, 0, 0.12, "triangle", 0.22, 780);
+      },
+      hit:     () => tone(340, 0, 0.045, "triangle", 0.18, 170),
+      hurt:    () => tone(185, 0, 0.16, "sawtooth", 0.32, 68),
+      ko:      () => { tone(440, 0, 0.09, "square", 0.22, 720); tone(700, 0.06, 0.14, "triangle", 0.24, 300); },
+      pickup:  () => { tone(523, 0, 0.09, "triangle", 0.28); tone(784, 0.07, 0.16, "triangle", 0.3); },
+      wave:    () => [392, 523, 659].forEach((n, i) => tone(n, i*0.09, 0.22, "triangle", 0.28)),
+      victory: () => [523, 659, 784, 1046, 1318].forEach((n, i) => tone(n, i*0.1, 0.32, "triangle", 0.32))
     };
+
+    // =========================================================================
+    // FULL LAYAR & AUTO-ROTATE LANDSCAPE
+    // =========================================================================
+    function isFullscreen() {
+      return !!(document.fullscreenElement || document.webkitFullscreenElement);
+    }
+
+    function updateFsBtn() {
+      btnFs.textContent = isFullscreen() ? "✕" : "⛶";
+      btnFs.title = isFullscreen() ? "Keluar Full Layar" : "Full Layar Miring";
+    }
+
+    async function toggleFullscreen(forceEnter = false) {
+      ensureAudio();
+      sfx.click();
+      try {
+        if (!isFullscreen()) {
+          const el = document.documentElement;
+          const req = el.requestFullscreen || el.webkitRequestFullscreen;
+          if (req) {
+            await req.call(el, { navigationUI: "hide" });
+          }
+          try {
+            if (screen.orientation && screen.orientation.lock) {
+              await screen.orientation.lock("landscape");
+            }
+          } catch (e) {}
+        } else if (!forceEnter) {
+          try {
+            if (screen.orientation && screen.orientation.unlock) {
+              screen.orientation.unlock();
+            }
+          } catch (e) {}
+          const exit = document.exitFullscreen || document.webkitExitFullscreen;
+          if (exit) await exit.call(document);
+        }
+      } catch (e) {}
+      updateFsBtn();
+      setTimeout(resize, 100);
+      setTimeout(resize, 320);
+    }
+
+    document.addEventListener("fullscreenchange", () => { updateFsBtn(); setTimeout(resize, 80); setTimeout(resize, 280); });
+    document.addEventListener("webkitfullscreenchange", () => { updateFsBtn(); setTimeout(resize, 80); });
 
     // =========================================================================
     // STATE GAME
@@ -1031,9 +1336,9 @@
     let animTime = 0;
 
     let camPos = { x: -34, y: 6, z: 0 };
-    let camYaw = Math.PI / 2;   // Hadap timur (+X) menuju markas merah
-    let camPitch = 0.34;        // Sudut lihat bawah 3P
-    let fpsPitch = 0;           // Sudut atas/bawah 1P
+    let camYaw = Math.PI / 2;
+    let camPitch = 0.34;
+    let fpsPitch = 0;
     let gunRecoil = 0;
     let shake = 0;
     let toastTimer = 0;
@@ -1058,7 +1363,6 @@
     let floatTexts = [];
     let player = null;
 
-    // Input
     const joy = { pid: null, dx: 0, dy: 0 };
     const camDrag = { pid: null, x: 0, y: 0 };
     const keys = { w: false, a: false, s: false, d: false, q: false, e: false };
@@ -1070,8 +1374,8 @@
 
     function resize() {
       const rect = stage.getBoundingClientRect();
-      viewW = Math.max(260, Math.floor(rect.width));
-      viewH = Math.max(220, Math.floor(rect.height));
+      viewW = Math.max(200, Math.floor(rect.width));
+      viewH = Math.max(180, Math.floor(rect.height));
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       glCv.width = Math.floor(viewW * dpr);
       glCv.height = Math.floor(viewH * dpr);
@@ -1080,7 +1384,14 @@
       hctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       if (webglReady) gl.viewport(0, 0, glCv.width, glCv.height);
     }
+
     window.addEventListener("resize", resize);
+    window.addEventListener("orientationchange", () => {
+      setTimeout(resize, 120);
+      setTimeout(resize, 350);
+    });
+    if (window.visualViewport) window.visualViewport.addEventListener("resize", resize);
+    if (window.ResizeObserver) new ResizeObserver(resize).observe(stage);
 
     // =========================================================================
     // BANGUN PETA 3D
@@ -1127,12 +1438,10 @@
 
     function buildArena() {
       obstacles = [
-        // Bunker beton tinggi
         { x: -16, z: -10, hw: 1.6, hd: 4.5, h: 4.3, kind: "wall", hp: 9999, maxHp: 9999, flash: 0 },
         { x: -16, z:  10, hw: 1.6, hd: 4.5, h: 4.3, kind: "wall", hp: 9999, maxHp: 9999, flash: 0 },
         { x:  16, z: -10, hw: 1.6, hd: 4.5, h: 4.3, kind: "wall", hp: 9999, maxHp: 9999, flash: 0 },
         { x:  16, z:  10, hw: 1.6, hd: 4.5, h: 4.3, kind: "wall", hp: 9999, maxHp: 9999, flash: 0 },
-        // Karung pasir rendah (bisa dilompati!)
         { x:   0, z:   0, hw: 4.2, hd: 1.3, h: 1.25, kind: "sandbag", hp: 9999, maxHp: 9999, flash: 0 },
         { x:  -5, z: -17, hw: 3.4, hd: 1.1, h: 1.25, kind: "sandbag", hp: 9999, maxHp: 9999, flash: 0 },
         { x:   5, z:  17, hw: 3.4, hd: 1.1, h: 1.25, kind: "sandbag", hp: 9999, maxHp: 9999, flash: 0 },
@@ -1146,8 +1455,7 @@
       return {
         id: opts.id, name: opts.name, team: opts.team, kind: opts.kind,
         x: opts.x, y: 0, z: opts.z, vy: 0, grounded: true,
-        r: opts.r || 0.72,
-        scale: opts.scale || 1,
+        r: opts.r || 0.72, scale: opts.scale || 1,
         hp: opts.hp, maxHp: opts.hp, shield: opts.shield || 0,
         speed: opts.speed,
         yaw: opts.team === "blue" ? Math.PI / 2 : -Math.PI / 2,
@@ -1177,7 +1485,7 @@
         x: -29, z: 0, r: 0.72, hp: 100, shield: 25, speed: 10.6,
         shirt: [0.14, 0.42, 0.94], pants: [0.12, 0.22, 0.52], helmet: [0.09, 0.29, 0.82]
       });
-      selectWeapon(0);
+      selectWeapon(0, false);
 
       allies = [
         makeChar({
@@ -1292,14 +1600,13 @@
     }
 
     // =========================================================================
-    // FISIKA 3D, TABRAKAN & LINE OF SIGHT
+    // FISIKA 3D & TABRAKAN
     // =========================================================================
     function resolveHoriz(ent) {
       ent.x = Math.max(-HALF_W + ent.r, Math.min(HALF_W - ent.r, ent.x));
       ent.z = Math.max(-HALF_D + ent.r, Math.min(HALF_D - ent.r, ent.z));
       for (let i = 0; i < obstacles.length; i++) {
         const ob = obstacles[i];
-        // Lewati jika pemain sudah cukup tinggi untuk berdiri/lompat di atasnya!
         if (ent.y >= ob.h - 0.35) continue;
         const cx = Math.max(ob.x - ob.hw, Math.min(ent.x, ob.x + ob.hw));
         const cz = Math.max(ob.z - ob.hd, Math.min(ent.z, ob.z + ob.hd));
@@ -1384,7 +1691,7 @@
         let sc = d + (blocked ? 18 : 0);
         if (refYaw !== null && d > 0.1) {
           const dot = ((t.x - x) * fx + (t.z - z) * fz) / d;
-          sc += (1 - dot) * 10; // Prioritaskan musuh di depan kamera
+          sc += (1 - dot) * 10;
         }
         if (sc < bestScore) { bestScore = sc; best = t; }
       }
@@ -1571,9 +1878,10 @@
       sfx.dash();
     }
 
-    function selectWeapon(idx) {
+    function selectWeapon(idx, playClick = true) {
       if (player) player.wpn = idx;
       wpnBtns.forEach((b, i) => b.classList.toggle("active", i === idx));
+      if (playClick) sfx.click();
     }
 
     // =========================================================================
@@ -1604,28 +1912,34 @@
         return;
       }
       showModal(`
-        <span class="modal-badge">3D WEBGL · GAYA ROBLOX</span>
+        <span class="modal-badge">3D WEBGL · FULL LAYAR MIRING</span>
         <h1>Blox Perang 3D</h1>
-        <p>Kontrol karakter 3D, <b>LOMPAT</b> ke atas peti, geser layar putar kamera, tahan <b>TEMBAK</b> (auto-aim!), dan ganti sudut <b>3P/1P</b>!</p>
+        <p>Miringkan HP atau pencet <b>⛶ Full Layar</b>! Geser layar putar kamera, <b>LOMPAT</b> ke atas peti, & tahan <b>TEMBAK</b>.</p>
         <input id="inpName" type="text" maxlength="14" placeholder="Nama jagoanmu" value="${escapeHtml(saveData.name)}" />
         <div class="stats-grid">
           <div class="stat-box">REKOR SKOR<b>${saveData.bestScore}</b></div>
           <div class="stat-box">GLB TERTINGGI<b>${saveData.bestWave}</b></div>
           <div class="stat-box">KAMERA<b>3P / 1P</b></div>
         </div>
-        <button id="btnStart" class="btn-main" type="button">MULAI PERANG 3D! ▶</button>
+        <div class="btn-row">
+          <button id="btnStart" class="btn-main" type="button">MULAI ▶</button>
+          <button id="btnStartFs" class="btn-alt" type="button">FULL LAYAR ⛶</button>
+        </div>
       `);
       const inp = document.getElementById("inpName");
-      const start = () => {
+      const start = (goFs) => {
         ensureAudio();
         saveData.name = inp.value.trim().slice(0, 14) || "Anan";
         persistSave();
+        if (goFs) toggleFullscreen(true);
         resetGame(false);
         hideModal();
         mode = "playing";
+        setTimeout(resize, 150);
       };
-      document.getElementById("btnStart").addEventListener("click", start);
-      inp.addEventListener("keydown", e => { if (e.key === "Enter") start(); });
+      document.getElementById("btnStart").addEventListener("click", () => start(false));
+      document.getElementById("btnStartFs").addEventListener("click", () => start(true));
+      inp.addEventListener("keydown", e => { if (e.key === "Enter") start(false); });
     }
 
     function showPause() {
@@ -1639,12 +1953,12 @@
           <div class="stat-box">SKOR<b>${score}</b></div>
           <div class="stat-box">KO<b>${kos}</b></div>
         </div>
-        <div class="btn-row" style="flex-direction:column;">
-          <button id="btnResume" class="btn-main" type="button">Lanjut Perang ▶</button>
-          <button id="btnRestart" class="btn-alt" type="button">Ulang dari Awal ↻</button>
+        <div class="btn-row">
+          <button id="btnResume" class="btn-main" type="button">Lanjut ▶</button>
+          <button id="btnRestart" class="btn-alt" type="button">Ulang ↻</button>
         </div>
       `);
-      document.getElementById("btnResume").addEventListener("click", () => { ensureAudio(); hideModal(); mode = "playing"; });
+      document.getElementById("btnResume").addEventListener("click", () => { ensureAudio(); sfx.click(); hideModal(); mode = "playing"; });
       document.getElementById("btnRestart").addEventListener("click", () => { ensureAudio(); resetGame(false); hideModal(); mode = "playing"; });
     }
 
@@ -1726,7 +2040,6 @@
     window.addEventListener("pointerup", releaseJoy);
     window.addEventListener("pointercancel", releaseJoy);
 
-    // Geser layar 3D untuk memutar kamera
     glCv.addEventListener("pointerdown", e => {
       ensureAudio(); if (mode !== "playing") return;
       if (camDrag.pid === null) {
@@ -1754,11 +2067,14 @@
     btnFire.addEventListener("pointerdown", e => {
       ensureAudio(); if (mode !== "playing") return;
       e.preventDefault(); firePid = e.pointerId; firingTouch = true;
+      btnFire.setPointerCapture?.(e.pointerId);
       btnFire.classList.add("pressed");
     });
     function releaseFire(e) {
       if (e.pointerId === firePid) { firePid = null; firingTouch = false; btnFire.classList.remove("pressed"); }
     }
+    btnFire.addEventListener("pointerup", releaseFire);
+    btnFire.addEventListener("pointercancel", releaseFire);
     window.addEventListener("pointerup", releaseFire);
     window.addEventListener("pointercancel", releaseFire);
 
@@ -1767,29 +2083,37 @@
     btnBomb.addEventListener("pointerdown", e => { ensureAudio(); e.preventDefault(); throwGrenade(); });
 
     wpnBtns.forEach(b => b.addEventListener("pointerdown", e => {
-      ensureAudio(); e.preventDefault(); selectWeapon(Number(b.dataset.wpn));
+      ensureAudio(); e.preventDefault(); selectWeapon(Number(b.dataset.wpn), true);
     }));
 
     btnCam.addEventListener("click", () => {
-      ensureAudio();
+      ensureAudio(); sfx.click();
       fpsMode = !fpsMode;
       btnCam.textContent = fpsMode ? "1P" : "3P";
       showToast(fpsMode ? "KAMERA 1P (FPS)" : "KAMERA 3P (ROBLOX)", 1.0);
     });
-    btnSound.textContent = saveData.sound ? "🔊" : "🔇";
+    btnFs.addEventListener("click", () => toggleFullscreen(false));
+
+    updateSoundBtn();
     btnSound.addEventListener("click", () => {
       saveData.sound = !saveData.sound;
-      btnSound.textContent = saveData.sound ? "🔊" : "🔇";
+      updateSoundBtn();
       persistSave();
-      if (saveData.sound) { ensureAudio(); sfx.pickup(); }
+      if (saveData.sound) {
+        ensureAudio();
+        sfx.pickup();
+        showToast("SUARA ON 🔊", 1.0);
+      } else {
+        showToast("SUARA OFF 🔇", 1.0);
+      }
     });
+
     btnPause.addEventListener("click", () => {
-      ensureAudio();
+      ensureAudio(); sfx.click();
       if (mode === "playing") showPause();
       else if (mode === "paused") { hideModal(); mode = "playing"; }
     });
 
-    // Keyboard PC
     window.addEventListener("keydown", e => {
       if (["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"," "].includes(e.key) && mode === "playing") e.preventDefault();
       const k = e.key.toLowerCase();
@@ -1804,9 +2128,9 @@
         if (k === " ") doJump();
         if (k === "g" || k === "k") throwGrenade();
         if (k === "shift") doDash();
-        if (k === "1") selectWeapon(0);
-        if (k === "2") selectWeapon(1);
-        if (k === "3") selectWeapon(2);
+        if (k === "1") selectWeapon(0, true);
+        if (k === "2") selectWeapon(1, true);
+        if (k === "3") selectWeapon(2, true);
         if (k === "v") btnCam.click();
         if (k === "escape" && mode === "playing") showPause();
       }
@@ -1833,13 +2157,8 @@
       if (gunRecoil > 0) gunRecoil = Math.max(0, gunRecoil - dt * 2.2);
       if (toastTimer > 0) { toastTimer -= dt; if (toastTimer <= 0) waveToast.classList.add("hidden"); }
 
-      // Awan melayang
-      clouds.forEach(c => {
-        c.x += c.spd * dt;
-        if (c.x > 60) c.x = -60;
-      });
+      clouds.forEach(c => { c.x += c.spd * dt; if (c.x > 60) c.x = -60; });
 
-      // Partikel 3D & teks
       for (let i = particles.length - 1; i >= 0; i--) {
         const p = particles[i];
         p.x += p.vx * dt; p.z += p.vz * dt;
@@ -1862,7 +2181,6 @@
       obstacles.forEach(o => { if (o.flash > 0) o.flash = Math.max(0, o.flash - dt); });
 
       if (mode !== "playing") {
-        // Kamera orbital halus saat layar judul
         if (mode === "title") {
           const ang = animTime * 0.22;
           camPos.x = Math.cos(ang) * 26;
@@ -1876,7 +2194,6 @@
       if (keys.q) camYaw += 2.2 * dt;
       if (keys.e) camYaw -= 2.2 * dt;
 
-      // Spawn gelombang
       const maxAlive = Math.min(7, 4 + Math.floor(waveNum / 2));
       if (waveQueue.length > 0 && enemies.filter(e => e.alive).length < maxAlive) {
         spawnTimer -= dt;
@@ -1896,7 +2213,6 @@
 
       for (let i = enemies.length - 1; i >= 0; i--) if (!enemies[i].alive) enemies.splice(i, 1);
 
-      // Update Pemain
       if (player.alive) {
         if (player.flash > 0) player.flash -= dt;
         if (player.fireCd > 0) player.fireCd -= dt;
@@ -1926,7 +2242,6 @@
           player.walk += dt * 12;
         } else player.moving = false;
 
-        // Gravitasi & mendarat di atas peti / karung pasir
         player.vy += GRAVITY * dt;
         player.y += player.vy * dt;
         const fl = floorHeightAt(player.x, player.z, player.r, player.y);
@@ -1937,14 +2252,11 @@
         }
         resolveHoriz(player);
 
-        // Kunci target auto-aim
         lockedTarget = findTarget(player.x, player.y, player.z, enemies, 36, camYaw);
         const wantsFire = firingTouch || firingKey;
 
         if (wantsFire && lockedTarget && !fpsMode) {
           player.yaw = Math.atan2(lockedTarget.x - player.x, lockedTarget.z - player.z);
-        } else if (!fpsMode && vl > 0.15) {
-          player.yaw = camYaw;
         } else {
           player.yaw = camYaw;
         }
@@ -1963,7 +2275,6 @@
           }
         }
 
-        // Update Kamera
         if (fpsMode) {
           camPos.x = player.x;
           camPos.y = player.y + 2.25;
@@ -1981,7 +2292,6 @@
         }
       }
 
-      // Rekan Tim Biru
       const blueTeam = [player, ...allies];
       allies.forEach((a, idx) => {
         if (!a.alive) {
@@ -2029,7 +2339,6 @@
         resolveHoriz(a);
       });
 
-      // Musuh Tim Merah
       enemies.forEach(e => {
         if (!e.alive) return;
         if (e.flash > 0) e.flash -= dt;
@@ -2085,13 +2394,11 @@
         }
       });
 
-      // Pisahkan karakter
       const allAlive = [player, ...allies, ...enemies].filter(c => c.alive);
       for (let i = 0; i < allAlive.length; i++) {
         for (let j = i + 1; j < allAlive.length; j++) separateChars(allAlive[i], allAlive[j]);
       }
 
-      // Update Peluru
       for (let i = bullets.length - 1; i >= 0; i--) {
         const b = bullets[i];
         const sx = b.vx*dt, sy = b.vy*dt, sz = b.vz*dt;
@@ -2125,13 +2432,11 @@
         }
       }
 
-      // Granat 3D parabola
       for (let i = grenades.length - 1; i >= 0; i--) {
         const g = grenades[i]; g.t += dt;
         if (g.t >= g.dur) { explodeAt(g.tx, g.ty, g.tz, g.radius, g.dmg, "blue", true); grenades.splice(i, 1); }
       }
 
-      // Pickup
       for (let i = pickups.length - 1; i >= 0; i--) {
         const p = pickups[i]; p.life -= dt;
         if (p.life <= 0) { pickups.splice(i, 1); continue; }
@@ -2177,7 +2482,6 @@
       const f = c.flash > 0 ? 1.0 : 0.0;
       const yBase = c.y + bob;
 
-      // Bayangan di bawah kaki
       gl.depthMask(false);
       drawBox(c.x, floorHeightAt(c.x, c.z, c.r, c.y) + 0.03, c.z, 1.35*s, 0.04, 1.35*s, [0, 0, 0], 0, 0, 0, 0, 5, 0.34);
       gl.depthMask(true);
@@ -2185,37 +2489,29 @@
       const savedY = c.y;
       c.y = yBase;
 
-      // Kaki kanan (-X) & kiri (+X) dengan pivot pinggul
       drawCharPart(c, c.yaw, 0, -0.38*s, 0, -0.24*s, 0.76*s, 0,  swing, 0.42*s, 0.76*s, 0.42*s, c.pants, f);
       drawCharPart(c, c.yaw, 0, -0.38*s, 0,  0.24*s, 0.76*s, 0, -swing, 0.42*s, 0.76*s, 0.42*s, c.pants, f);
 
-      // Badan (torso) + sabuk + tas punggung (-Z)
       drawCharPart(c, c.yaw, 0, 1.18*s, 0, 0, 0, 0, 0, 0.96*s, 0.86*s, 0.50*s, c.shirt, f);
       drawCharPart(c, c.yaw, 0, 0.86*s, 0, 0, 0, 0, 0, 1.0*s, 0.16*s, 0.54*s, c.kind === "boss" ? [0.96,0.78,0.12] : [0.16,0.18,0.22], f);
       drawCharPart(c, c.yaw, 0, 1.24*s, -0.36*s, 0, 0, 0, 0, 0.56*s, 0.58*s, 0.24*s, [0.22,0.26,0.32], f);
 
-      // Lengan kiri berayun
       drawCharPart(c, c.yaw, 0, -0.30*s, 0, 0.66*s, 1.50*s, 0, swing * 0.85, 0.34*s, 0.74*s, 0.34*s, c.skin, f);
 
-      // Lengan kanan pegang senjata mengarah depan (+Z)
       const rc = c.kind === "player" ? gunRecoil * 0.35 : 0;
       drawCharPart(c, c.yaw, 0, 0, 0.25*s, -0.66*s, 1.38*s, 0, 0, 0.34*s, 0.34*s, 0.62*s, c.skin, f);
       const gCol = c.kind === "player" && c.wpn === 2 ? [0.06, 0.55, 0.88] : c.kind === "player" && c.wpn === 1 ? [0.85, 0.35, 0.08] : [0.16, 0.19, 0.24];
       const gLen = c.kind === "boss" ? 1.45*s : (c.kind === "player" && c.wpn === 2 ? 1.35 : 1.08)*s;
       drawCharPart(c, c.yaw, 0, 0.02*s, 0.72*s - rc, -0.66*s, 1.38*s, 0, 0, 0.22*s, 0.24*s, gLen, gCol, f);
-      // Ujung laras kuning
       drawCharPart(c, c.yaw, 0, 0.02*s, 0.72*s - rc + gLen*0.5, -0.66*s, 1.38*s, 0, 0, 0.25*s, 0.26*s, 0.14*s, [0.98, 0.82, 0.12], f);
 
-      // Kepala kotak ala Roblox + mata menghadap depan (+Z)
       drawCharPart(c, c.yaw, 0, 1.96*s, 0, 0, 0, 0, 0, 0.76*s, 0.72*s, 0.76*s, c.skin, f);
       drawCharPart(c, c.yaw, -0.15*s, 1.98*s, 0.39*s, 0, 0, 0, 0, 0.12*s, 0.16*s, 0.05*s, c.kind === "boss" ? [1,0.1,0.1] : [0.08,0.1,0.14], 0);
       drawCharPart(c, c.yaw,  0.15*s, 1.98*s, 0.39*s, 0, 0, 0, 0, 0.12*s, 0.16*s, 0.05*s, c.kind === "boss" ? [1,0.1,0.1] : [0.08,0.1,0.14], 0);
 
-      // Helm / topi
       drawCharPart(c, c.yaw, 0, 2.38*s, 0, 0, 0, 0, 0, 0.84*s, 0.26*s, 0.84*s, c.helmet, f);
       drawCharPart(c, c.yaw, 0, 2.27*s, 0.24*s, 0, 0, 0, 0, 0.82*s, 0.09*s, 0.56*s, c.helmet, f);
 
-      // Mahkota Boss Mech
       if (c.kind === "boss") {
         drawCharPart(c, c.yaw, -0.30*s, 2.68*s, 0, 0, 0, 0, 0, 0.16*s, 0.38*s, 0.16*s, [1,0.85,0.15], 0);
         drawCharPart(c, c.yaw,  0.00*s, 2.78*s, 0, 0, 0, 0, 0, 0.20*s, 0.56*s, 0.20*s, [1,0.85,0.15], 0);
@@ -2231,7 +2527,8 @@
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
 
       const aspect = viewW / viewH;
-      mPersp(_proj, (fpsMode ? 62 : 56) * Math.PI / 180, aspect, 0.25, 130);
+      const fov = aspect > 1.25 ? (fpsMode ? 60 : 54) : (fpsMode ? 62 : 56);
+      mPersp(_proj, fov * Math.PI / 180, aspect, 0.25, 130);
 
       if (mode === "title") {
         mLookAt(_view, camPos.x, camPos.y, camPos.z, 0, 2, 0, 0, 1, 0);
@@ -2249,16 +2546,13 @@
       gl.uniformMatrix4fv(uVP, false, _vp);
       gl.uniform3f(uCamPos, camPos.x, camPos.y, camPos.z);
 
-      // Lantai arena baseplate + hamparan hijau luar
       drawBox(0, -0.5, 0, 160, 1.0, 160, [0.3, 0.56, 0.14], 0, 0, 0, 0, 1, 1);
 
-      // Pagar batas arena
       drawBox(0, 1.6, -HALF_D - 0.8, HALF_W*2 + 3.2, 3.2, 1.6, [0.32, 0.38, 0.46], 0, 0, 0, 0, 3, 1);
       drawBox(0, 1.6,  HALF_D + 0.8, HALF_W*2 + 3.2, 3.2, 1.6, [0.32, 0.38, 0.46], 0, 0, 0, 0, 3, 1);
       drawBox(-HALF_W - 0.8, 1.6, 0, 1.6, 3.2, HALF_D*2, [0.32, 0.38, 0.46], 0, 0, 0, 0, 3, 1);
       drawBox( HALF_W + 0.8, 1.6, 0, 1.6, 3.2, HALF_D*2, [0.32, 0.38, 0.46], 0, 0, 0, 0, 3, 1);
 
-      // Pohon dekorasi & gunung jauh
       trees.forEach(tr => {
         drawBox(tr.x, 1.6, tr.z, 1.1, 3.2, 1.1, [0.46, 0.28, 0.12], 0, 0, 0, 0, 0, 1);
         drawBox(tr.x, 3.8 + tr.h * 0.25, tr.z, tr.w, tr.h * 0.65, tr.w, [0.12, 0.55, 0.20], 0, 0, 0, 0, 0, 1);
@@ -2268,17 +2562,14 @@
       drawBox( 54, 13, -52, 38, 28, 26, [0.35, 0.58, 0.38]);
       drawBox(  0, 11, -60, 44, 24, 22, [0.42, 0.64, 0.44]);
 
-      // Awan melayang
       clouds.forEach(cl => drawBox(cl.x, cl.y, cl.z, cl.sx, 1.6, cl.sz, [0.97, 0.99, 1.0], 0, 0, 0, 0, 5, 0.92));
 
-      // Rintangan arena
       obstacles.forEach(ob => {
         const col = ob.kind === "crate" ? [0.85, 0.52, 0.14] : ob.kind === "sandbag" ? [0.82, 0.72, 0.48] : [0.56, 0.62, 0.68];
         const mVal = ob.kind === "crate" ? 2 : ob.kind === "sandbag" ? 4 : 3;
         drawBox(ob.x, ob.h * 0.5, ob.z, ob.hw * 2, ob.h, ob.hd * 2, col, 0, 0, 0, ob.flash > 0 ? 0.85 : 0, mVal, 1);
       });
 
-      // Pickup berputar
       pickups.forEach(p => {
         const bob = Math.sin(animTime * 4 + p.x) * 0.28;
         const col = p.kind === "medkit" ? [0.98, 0.98, 0.98] : p.kind === "shield" ? [0.1, 0.65, 0.98] : [0.98, 0.82, 0.12];
@@ -2289,12 +2580,10 @@
         }
       });
 
-      // Karakter 3D
       if (player && player.alive && !fpsMode) drawCharacter3D(player);
       allies.forEach(a => { if (a.alive) drawCharacter3D(a); });
       enemies.forEach(e => { if (e.alive) drawCharacter3D(e); });
 
-      // Granat parabola
       grenades.forEach(g => {
         const t = Math.min(1, g.t / g.dur);
         const gx = g.sx + (g.tx - g.sx) * t;
@@ -2306,15 +2595,12 @@
         gl.depthMask(true);
       });
 
-      // Peluru 3D
       bullets.forEach(b => drawBox(b.x, b.y, b.z, b.size, b.size, b.size, b.color, 0, 0, 0, 0.2, 5, 1));
 
-      // Partikel balok KO & percikan
       particles.forEach(p => {
         drawBox(p.x, p.y, p.z, p.size, p.size, p.size, p.color, p.rot, p.rot * 0.7, 0, 0, 0, Math.min(1, p.life / 0.35));
       });
 
-      // Ledakan 3D mengembang
       gl.depthMask(false);
       explosions.forEach(ex => {
         const a = Math.max(0, ex.life / ex.maxLife);
@@ -2322,12 +2608,12 @@
       });
       gl.depthMask(true);
 
-      // Viewmodel senjata 3D untuk mode 1P (FPS)
+      // Viewmodel senjata 3D mode 1P (FPS) dengan vektor up kamera tepat
       if (fpsMode && mode === "playing" && player.alive) {
         gl.clear(gl.DEPTH_BUFFER_BIT);
         const fx = Math.sin(camYaw) * Math.cos(fpsPitch), fy = Math.sin(fpsPitch), fz = Math.cos(camYaw) * Math.cos(fpsPitch);
         const rx = -Math.cos(camYaw), rz = Math.sin(camYaw);
-        const ux = fy * rz, uy = fz * -rx + fx * -rz, uz = -fy * rx;
+        const ux = -rz * fy, uy = rz * fx - rx * fz, uz = rx * fy;
         const bob = player.moving ? Math.sin(player.walk) * 0.04 : 0;
         const distF = 1.05 - gunRecoil * 0.22;
         const gx = camPos.x + fx * distF + rx * 0.42 + ux * (-0.34 + bob);
@@ -2342,7 +2628,6 @@
       hctx.clearRect(0, 0, viewW, viewH);
       if (mode !== "playing" && mode !== "paused") return;
 
-      // Crosshair tengah untuk mode 1P
       if (fpsMode) {
         const cx = viewW / 2, cy = viewH / 2;
         hctx.strokeStyle = "rgba(255,255,255,0.9)";
@@ -2355,7 +2640,6 @@
         hctx.stroke();
       }
 
-      // Kotak auto-aim pada musuh terkunci
       if (lockedTarget && lockedTarget.alive) {
         const p = projectToScreen(lockedTarget.x, lockedTarget.y + 1.4 * lockedTarget.scale, lockedTarget.z);
         if (p) {
@@ -2366,7 +2650,6 @@
         }
       }
 
-      // HP bar kecil di atas musuh & teman
       enemies.forEach(e => {
         if (!e.alive || e.kind === "boss") return;
         const p = projectToScreen(e.x, e.y + 2.9 * e.scale, e.z);
@@ -2397,7 +2680,6 @@
         }
       }
 
-      // Teks melayang (-22, KO!, +45 HP)
       floatTexts.forEach(f => {
         const p = projectToScreen(f.x, f.y, f.z);
         if (!p) return;
@@ -2411,11 +2693,22 @@
       });
       hctx.globalAlpha = 1;
 
-      // Minimap taktis pojok kanan atas
-      const mw = 82, mh = 62, mx = viewW - mw - 8, my = 8;
+      // Minimap otomatis turun di bawah tombol kanan atas saat HP miring
+      const isLand = landMQ.matches;
+      const mw = isLand ? 88 : 82;
+      const mh = isLand ? 66 : 62;
+      let mx = viewW - mw - 8;
+      let my = 8;
+      if (isLand) {
+        const stR = stage.getBoundingClientRect();
+        const hr = hudRight.getBoundingClientRect();
+        mx = Math.max(8, Math.round(hr.right - stR.left - mw));
+        my = Math.max(44, Math.round(hr.bottom - stR.top + 6));
+      }
+
       hctx.fillStyle = "rgba(15, 23, 42, 0.72)";
       hctx.fillRect(mx, my, mw, mh);
-      hctx.strokeStyle = "rgba(148,163,184,0.6)"; hctx.lineWidth = 1.5;
+      hctx.strokeStyle = "rgba(255,255,255,0.48)"; hctx.lineWidth = 1.5;
       hctx.strokeRect(mx, my, mw, mh);
       const sx = mw / (HALF_W * 2), sy = mh / (HALF_D * 2);
       obstacles.forEach(o => {
@@ -2441,7 +2734,6 @@
       }
     }
 
-    // Loop Utama
     let lastTs = performance.now();
     function loop(now) {
       const dt = Math.min((now - lastTs) / 1000, 0.05);
